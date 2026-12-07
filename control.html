@@ -235,6 +235,10 @@
   const refAgenda = ref(db, 'tribunal_illapel/agenda_actual');
 
   let audiencias = [];
+  let llamado = null;
+  let ultimoClick = 0;
+  let guardando = false;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, x => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
   let nombreTribunal = "JUZGADO DE GARANTÍA DE ILLAPEL";
   let archivoActualInfo = "Ninguno";
   let fechaAgendaActual = "--";
@@ -270,6 +274,7 @@
       if (snap.exists()) {
         const data = snap.val();
         audiencias = data.audiencias || [];
+        llamado = data.llamado || null;
         nombreTribunal = data.tribunal || nombreTribunal;
         archivoActualInfo = data.archivoOrigen || "Recuperado de la nube";
         fechaAgendaActual = data.fechaAgenda || "--";
@@ -296,6 +301,7 @@
     if (!confirmar) return;
 
     audiencias = [];
+    llamado = null;
     archivoActualInfo = "Ninguno";
     fechaAgendaActual = "--";
     document.getElementById('info-archivo').textContent = archivoActualInfo;
@@ -465,6 +471,7 @@
     nuevasAudiencias.forEach((a, idx) => a.id = idx + 1);
 
     audiencias = nuevasAudiencias;
+    llamado = null;
     guardarEnFirebase();
   }
 
@@ -484,6 +491,7 @@
       fechaAgenda: fechaAgendaActual,
       actualizado: new Date().toISOString(),
       mensaje: document.getElementById('input-cintillo').value,
+      llamado,
       audiencias: audiencias
     };
 
@@ -495,17 +503,32 @@
     }
   }
 
-  window.cambiarEstado = function(id, nuevoEstado) {
+  function emitirLlamado(id) {
+    llamado = { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, audienciaId: id, fecha: Date.now() };
+  }
+  window.repetirLlamado = async function(id) {
+    if (guardando || Date.now()-ultimoClick < 2000 || !audiencias.some(a=>a.id===id && a.estado==='curso')) return;
+    ultimoClick=Date.now(); guardando=true;
+    emitirLlamado(id);
+    try { await guardarEnFirebase(); } finally { guardando=false; }
+  };
+  window.cambiarEstado = async function(id, nuevoEstado) {
     const objetivo = audiencias.find(a => a.id === id);
     if (!objetivo) return;
 
+    if (guardando) return;
     if (nuevoEstado === 'curso') {
+      if (objetivo.estado === 'curso' || Date.now()-ultimoClick < 2000) return;
+      ultimoClick=Date.now();
+      emitirLlamado(id);
       audiencias.forEach(a => {
-        if (a.sala === objetivo.sala && a.estado === 'curso') a.estado = 'finalizada';
+        if (a.id !== id && a.estado === 'curso') a.estado = 'finalizada';
       });
     }
     objetivo.estado = nuevoEstado;
-    guardarEnFirebase();
+    if (nuevoEstado !== "curso" && llamado?.audienciaId === id) llamado=null;
+    guardando=true;
+    try { await guardarEnFirebase(); } finally { guardando=false; }
   };
 
   function renderizarTabla() {
@@ -517,7 +540,7 @@
     const tbody = document.getElementById('tabla-control');
     tbody.innerHTML = audiencias.map(a => {
       let claseFila = '';
-      let textoEstado = `<strong>${a.estado.toUpperCase()}</strong>`;
+      let textoEstado = `<strong>${esc(a.estado.toUpperCase())}</strong>`;
 
       if (a.estado === 'curso') {
         claseFila = 'fila-curso';
@@ -534,16 +557,16 @@
 
       return `
         <tr class="${claseFila}">
-          <td><strong>${a.hora}</strong></td>
-          <td><strong>${a.rit}</strong>${etiquetaAgregada}<br><small style="color:#64748b">${a.ruc}</small></td>
-          <td>${a.esRPA ? '<span class="badge-rpa">Anonimizado RPA</span>' : a.caratulado}</td>
-          <td>${a.tipo}</td>
+          <td><strong>${esc(a.hora)}</strong></td>
+          <td><strong>${esc(a.rit)}</strong>${etiquetaAgregada}<br><small style="color:#64748b">${esc(a.ruc)}</small></td>
+          <td>${a.esRPA ? '<span class="badge-rpa">Anonimizado RPA</span>' : esc(a.caratulado)}</td>
+          <td>${esc(a.tipo)}</td>
           <td>${textoEstado}</td>
           <td>
-            <button class="btn-green" onclick="cambiarEstado(${a.id}, 'curso')">▶ Llamar</button>
-            <button class="btn-gray" onclick="cambiarEstado(${a.id}, 'finalizada')">✔ Finalizar</button>
-            <button class="btn-amber" onclick="cambiarEstado(${a.id}, 'programada')">↺ Espera</button>
-            <button class="btn-red" onclick="cambiarEstado(${a.id}, 'sin_efecto')">✖ Sin efecto</button>
+            ${a.estado === 'curso' ? `<button class="btn-blue" onclick="repetirLlamado(${Number(a.id)})">🔊 Repetir llamado</button><small style="display:block">${llamado?.audienciaId===a.id ? 'Último llamado: '+new Date(llamado.fecha).toLocaleTimeString('es-CL') : ''}</small>` : a.estado === 'programada' ? `<button class="btn-green" onclick="cambiarEstado(${Number(a.id)}, 'curso')">▶ Llamar</button>` : ''}
+            <button class="btn-gray" onclick="cambiarEstado(${Number(a.id)}, 'finalizada')">✔ Finalizar</button>
+            <button class="btn-amber" onclick="cambiarEstado(${Number(a.id)}, 'programada')">↺ Espera</button>
+            <button class="btn-red" onclick="cambiarEstado(${Number(a.id)}, 'sin_efecto')">✖ Sin efecto</button>
           </td>
         </tr>
       `;
