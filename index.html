@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Visor de Audiencias - Hall Tribunal</title><style>
 :root{color-scheme:dark;--bg:#081321;--panel:#14263a;--ink:#f8fafc;--muted:#b4c7d9;--accent:#5eead4}*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Segoe UI,system-ui,sans-serif;display:flex;flex-direction:column;gap:1.2vh}header{display:flex;justify-content:space-between;align-items:center;padding:1.6vh 2.2vw;background:#101f32;border-bottom:2px solid #294057}h1{font-size:clamp(18px,2.2vw,46px);margin:0;letter-spacing:.02em}header small{color:var(--muted);letter-spacing:.14em;font-size:1vw}#reloj{font-size:3.5vw;font-weight:750;line-height:1;text-align:right;font-variant-numeric:tabular-nums}#fecha{font-size:1.25vw;color:var(--muted);text-align:right}main{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.3vh;padding:0 2.2vw}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}.stat{background:var(--panel);border-radius:10px;padding:.7vh 1.2vw;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:1.25vw;letter-spacing:.07em}.stat b{font-size:2.6vw;color:var(--ink)}.banner{display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:center;background:#123b40;border:2px solid #2dd4bf;border-left:8px solid #2dd4bf;border-radius:12px;padding:1.4vh 1.6vw;min-height:17vh}#estado-activo{font-size:1.3vw;color:var(--accent);letter-spacing:.12em;font-weight:700}#act-rit-ruc{font-size:clamp(22px,4.6vw,96px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}#act-ruc,#act-tipo{font-size:1.55vw;color:#c1e4e4}#act-caratulado{font-size:2.4vw;font-weight:700;overflow-wrap:anywhere}.section-head{display:flex;justify-content:space-between;align-items:center;font-size:1.45vw;font-weight:700;letter-spacing:.06em}#pagina{font-size:1.05vw;color:var(--muted)}.tabla-box{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5vh}#viewport-tabla{flex:1;min-height:0;overflow:hidden}table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 .55vh;text-align:left}th{font-size:1vw;color:var(--muted);padding:.4vh .7vw}td{background:var(--panel);padding:1vh .7vw;font-size:1.55vw;overflow-wrap:anywhere;vertical-align:middle}td:first-child{border-radius:8px 0 0 8px}td:last-child{border-radius:0 8px 8px 0}.col-hora{width:12%}.col-rit{width:22%}.col-caratulado{width:29%}.col-tipo{width:23%}.col-estado{width:14%}td.col-hora{font-size:2.3vw;color:var(--accent);font-weight:750}td.col-rit{font-size:2vw;font-weight:700}td small{display:block;color:var(--muted);font-size:1.1vw;font-weight:400}.pill{font-size:1.15vw;font-weight:700;color:#fbbf24}.pill.finalizada{color:#cbd5e1}.pill.sin_efecto{color:#fca5a5}footer{display:flex;justify-content:space-between;align-items:center;background:#101f32;padding:1.3vh 2.2vw;font-size:1.35vw;gap:1vw}#indicador-nube{font-size:1vw;color:var(--accent);white-space:nowrap}#indicador-nube.offline,#fecha-agenda{color:#fbbf24}#fecha-agenda:empty{display:none}#fecha-agenda{font-size:1.3vw;font-weight:bold}button{background:#24445a;color:white;border:1px solid #52758c;border-radius:6px;padding:7px 10px;cursor:pointer}#aviso-sonido{position:fixed;bottom:6vh;right:2vw;z-index:5;background:#a16207}#aviso-llamado{position:fixed;inset:12vh 2vw 7vh;z-index:4;background:#103b40;border:3px solid #2dd4bf;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vw;gap:1vh;box-shadow:0 0 0 100vmax #081321dd}#aviso-llamado[hidden]{display:none}#aviso-llamado h2{font-size:2.6vw;color:var(--accent);letter-spacing:.12em;margin:0}#av-rit{font-size:8vw;font-weight:850;line-height:1.05;overflow-wrap:anywhere}#av-ruc,#av-tipo{font-size:2.1vw;color:#c1e4e4}#av-nombre{font-size:3vw;font-weight:700;overflow-wrap:anywhere}#aviso-llamado strong{font-size:3vw;color:var(--accent);margin-top:2vh}
-</style></head><body><button id="aviso-sonido">Activar y probar timbre y voz</button><header><div><h1 id="titulo-tribunal">JUZGADO DE GARANTÍA DE ILLAPEL</h1><small>INFORMACIÓN DE AUDIENCIAS</small></div><div><div id="reloj"></div><div id="fecha"></div></div></header><main><div id="fecha-agenda"></div><div class="stats"><div class="stat">PROGRAMADAS <b id="total">0</b></div><div class="stat">REALIZADAS <b id="realizadas">0</b></div><div class="stat">PENDIENTES <b id="pendientes">0</b></div></div><section class="banner"><div><div id="estado-activo">INFORMACIÓN DE SALA</div><div id="act-rit-ruc">Conectando…</div><div id="act-ruc"></div></div><div><div id="act-caratulado"></div><div id="act-tipo"></div></div></section><section class="tabla-box"><div class="section-head"><span id="seccion-titulo">PRÓXIMAS AUDIENCIAS</span><span id="pagina"></span></div><table><thead><tr><th class="col-hora">HORA</th><th class="col-rit">RIT / RUC</th><th class="col-caratulado">IDENTIFICACIÓN DE LA CAUSA</th><th class="col-tipo">AUDIENCIA</th><th class="col-estado">ESTADO</th></tr></thead></table><div id="viewport-tabla"><table id="tabla-movil"><tbody id="tabla-body"></tbody></table></div></section></main><footer><span id="cintillo">Por favor, mantenga su teléfono móvil en silencio.</span><span id="indicador-nube">● Conectando</span><button id="pantalla-completa" title="Pantalla completa">⛶</button></footer><section id="aviso-llamado" hidden><h2>ATENCIÓN · LLAMADO A SALA</h2><div id="av-rit"></div><div id="av-ruc"></div><div id="av-nombre"></div><div id="av-tipo"></div><strong>POR FAVOR, INGRESE A SALA</strong></section><script type="module">
+
+:root{--bg:#101a2e;--panel:#1b2c46;--muted:#afc1da;--accent:#67e8f9}header,footer{background:#16243c}.split{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:1.3vw;flex:1;min-height:0}.split:has(#aviso-llamado:not([hidden])){grid-template-columns:minmax(0,63fr) minmax(0,37fr)}.active-panel{min-width:0;min-height:0;position:relative;display:flex}.banner{width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3vh;background:#153e55;border:2px solid #67e8f9;padding:2vw;overflow:hidden}.banner>div{min-width:0}#estado-activo{font-size:1.4vw;margin-bottom:2vh}#act-rit-ruc{font-size:clamp(22px,4.1vw,90px)}#act-ruc{margin-top:1vh}#act-caratulado{font-size:2.5vw}#act-tipo{margin-top:1vh;font-size:1.65vw}.tabla-box{min-width:0}.section-head{gap:.5vw;font-size:1.35vw}#pagina{white-space:nowrap}#tabla-movil{border-spacing:0 .65vh}#tabla-movil td{border-radius:10px;padding:1.05vh 1vw;border-left:3px solid #36516e}.hearing-top{display:flex;align-items:center;gap:1vw;flex-wrap:wrap}.hora{font-size:2.1vw;font-weight:800;color:var(--accent)}.rit{font-size:1.9vw;font-weight:800}.hearing-top .pill{margin-left:auto;font-size:1vw}.hearing-ruc{font-size:1.05vw;color:var(--muted)}.hearing-name{font-size:1.5vw;font-weight:650;overflow-wrap:anywhere}.hearing-type{font-size:1.25vw;color:var(--muted);overflow-wrap:anywhere}#aviso-llamado{position:absolute;inset:0;z-index:4;box-shadow:none;background:#153e55;border-color:#67e8f9;padding:1.5vw;gap:1.5vh;overflow:auto}#aviso-llamado h2{font-size:2vw}#av-rit{font-size:6.5vw;max-width:100%}#av-ruc,#av-tipo{font-size:1.9vw}#av-nombre{font-size:2.6vw;max-width:100%}#aviso-llamado strong{background:#67e8f9;color:#102537;border-radius:8px;padding:1.2vh 1vw;font-size:2.1vw;width:100%}.split:has(#aviso-llamado:not([hidden])) .hearing-top{gap:.5vw}.split:has(#aviso-llamado:not([hidden])) .rit{font-size:1.65vw}.split:has(#aviso-llamado:not([hidden])) .hora{font-size:1.8vw}.split:has(#aviso-llamado:not([hidden])) .hearing-name{font-size:1.4vw}
+</style></head><body><button id="aviso-sonido">Activar y probar timbre y voz</button><header><div><h1 id="titulo-tribunal">JUZGADO DE GARANTÍA DE ILLAPEL</h1><small>INFORMACIÓN DE AUDIENCIAS</small></div><div><div id="reloj"></div><div id="fecha"></div></div></header><main><div id="fecha-agenda"></div><div class="stats"><div class="stat">PROGRAMADAS <b id="total">0</b></div><div class="stat">REALIZADAS <b id="realizadas">0</b></div><div class="stat">PENDIENTES <b id="pendientes">0</b></div></div><div class="split"><div class="active-panel"><section class="banner"><div><div id="estado-activo">INFORMACIÓN DE SALA</div><div id="act-rit-ruc">Conectando…</div><div id="act-ruc"></div></div><div><div id="act-caratulado"></div><div id="act-tipo"></div></div></section><section id="aviso-llamado" hidden><h2>ATENCIÓN · LLAMADO A SALA</h2><div id="av-rit"></div><div id="av-ruc"></div><div id="av-nombre"></div><div id="av-tipo"></div><strong>POR FAVOR, INGRESE A SALA</strong></section></div><section class="tabla-box"><div class="section-head"><span id="seccion-titulo">PRÓXIMAS AUDIENCIAS</span><span id="pagina"></span></div><div id="viewport-tabla"><table id="tabla-movil"><tbody id="tabla-body"></tbody></table></div></section></div></main><footer><span id="cintillo">Por favor, mantenga su teléfono móvil en silencio.</span><span id="indicador-nube">● Conectando</span><button id="pantalla-completa" title="Pantalla completa">⛶</button></footer><script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -24,6 +26,7 @@
   let avisoTimer;
   let audioCtx;
   let generacion=0;
+  let locucionActiva=null, watchdog=null, pausaVoz=null, pruebaTimer=null;
   let audioHabilitado = false;
   let temporizadorTimbre = null;
 
@@ -39,7 +42,7 @@
     audioCtx.resume().catch(console.error);
     document.getElementById('aviso-sonido').style.display = 'none';
     tocarTimbre();
-    setTimeout(() => hablarTexto("Sistema de llamado por voz activado."), 1100);
+    pruebaTimer=setTimeout(() => hablarTexto("Sistema de llamado por voz activado."), 1300);
   });
 
   function tocarTimbre() {
@@ -109,6 +112,7 @@
     try {
       const textoLimpio = sanitizarTextoFinalVoz(mensaje);
       const locucion = new SpeechSynthesisUtterance(textoLimpio);
+      locucionActiva=locucion;
       locucion.lang = 'es-CL';
       locucion.rate = 0.90;
       locucion.pitch = 1.0;
@@ -126,13 +130,24 @@
                          voces.find(v => v.lang.startsWith('es'));
       if (vozEspanol) locucion.voice = vozEspanol;
 
-      if (alFinalizarCallback) { locucion.onend = alFinalizarCallback; locucion.onerror = alFinalizarCallback; }
+      const turno=generacion;
+      let terminado=false;
+      const finalizar=(error)=>{
+        if(terminado || turno!==generacion || locucionActiva!==locucion)return;
+        terminado=true; clearTimeout(watchdog); locucionActiva=null;
+        if(error) console.warn('Error de voz:',error);
+        alFinalizarCallback?.(error);
+      };
+      locucion.onend=()=>finalizar(null);
+      locucion.onerror=e=>finalizar(e.error||'error');
+      watchdog=setTimeout(()=>{if(turno!==generacion || terminado)return; finalizar('tiempo agotado'); window.speechSynthesis.cancel();},Math.max(20000,textoLimpio.length*180));
+      window.speechSynthesis.resume();
       window.speechSynthesis.speak(locucion);
-    } catch (e) {}
+    } catch (e) { console.error(e); alFinalizarCallback?.('excepcion'); }
   }
 
   function cancelarLlamado() {
-    generacion++; clearTimeout(temporizadorTimbre); clearTimeout(avisoTimer);
+    generacion++; clearTimeout(temporizadorTimbre); clearTimeout(avisoTimer); clearTimeout(watchdog); clearTimeout(pausaVoz); clearTimeout(pruebaTimer); locucionActiva=null;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     document.getElementById('aviso-llamado').hidden=true;
   }
@@ -143,16 +158,23 @@
     document.getElementById('av-ruc').textContent='RUC '+(a.ruc||'—');
     document.getElementById('av-nombre').textContent=nombrePublico(a);
     document.getElementById('av-tipo').textContent=a.tipo;
-    aviso.hidden=false;
-    const cerrar=()=>{ if(turno===generacion) {clearTimeout(avisoTimer); avisoTimer=setTimeout(()=>aviso.hidden=true,5000);} };
-    avisoTimer=setTimeout(()=>aviso.hidden=true,90000);
-    if(!audioHabilitado || !('speechSynthesis' in window)){ cerrar(); return; }
+    aviso.hidden=false; pagina=0; paginar();
+    const cerrar=()=>{ if(turno===generacion) {clearTimeout(avisoTimer); avisoTimer=setTimeout(()=>(aviso.hidden=true,paginar()),5000);} };
+    avisoTimer=setTimeout(()=>(aviso.hidden=true,paginar()),90000);
+    if(!audioHabilitado || !('speechSynthesis' in window)){ clearTimeout(avisoTimer); avisoTimer=setTimeout(()=>(aviso.hidden=true,paginar()),15000); return; }
     tocarTimbre();
-    const inicio=`Atención, por favor. Se solicita el ingreso a sala para la causa ${formatearRitParaVoz(a.rit)}. ${formatearRucParaVoz(a.ruc)}.`;
-    temporizadorTimbre=setTimeout(()=>{ if(turno!==generacion)return; hablarTexto(inicio,()=>{
+    const segmentos=['Atención, por favor. Se solicita el ingreso a sala.',formatearRitParaVoz(a.rit),formatearRucParaVoz(a.ruc),formatearCaratulaParaVoz({...a,caratulado:nombrePublico(a)}),a.tipo].filter(Boolean).flatMap(texto=>String(texto).match(/.{1,85}(?:\s|$)|\S+\s*/g)||[texto]);
+    let indice=0;
+    function siguiente(){
       if(turno!==generacion)return;
-      temporizadorTimbre=setTimeout(()=>{if(turno===generacion) hablarTexto(`${formatearCaratulaParaVoz({...a,caratulado:nombrePublico(a)})}. ${a.tipo}.`,cerrar);},450);
-    }); },1300);
+      if(indice>=segmentos.length){cerrar();return;}
+      hablarTexto(segmentos[indice++],error=>{
+        if(turno!==generacion)return;
+        if(error){ $('aviso-sonido').style.display='block'; $('aviso-sonido').textContent='Reactivar y probar voz'; }
+        pausaVoz=setTimeout(siguiente,450);
+      });
+    }
+    temporizadorTimbre=setTimeout(siguiente,1300);
   }
   const $=id=>document.getElementById(id);
   const nombrePublico=a=>a.esRPA || /anonimizado|\brpa\b/i.test(a.caratulado||'') ? 'Causa anonimizada RPA' : (a.caratulado||'—');
@@ -161,10 +183,10 @@
   function fechaHoy(){return new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/-/g,'/');}
   function reloj(){const n=new Date(); $('reloj').textContent=n.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}); $('fecha').textContent=n.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
   reloj();setInterval(reloj,1000);
-  function fila(a){const estado={programada:'EN ESPERA',finalizada:'REALIZADA',sin_efecto:'SIN EFECTO',curso:'EN SALA'}[a.estado]||'—';return `<tr><td class="col-hora">${esc(a.hora)}</td><td class="col-rit">${esc(a.rit)}<small>${esc(a.ruc)}</small></td><td class="col-caratulado">${esc(nombrePublico(a))}</td><td class="col-tipo">${esc(a.tipo)}</td><td class="col-estado"><span class="pill ${['programada','finalizada','sin_efecto','curso'].includes(a.estado)?a.estado:''}">${estado}</span></td></tr>`;}
-  function mostrarPagina(){const p=paginas[pagina]; $('tabla-body').innerHTML=p?p.items.map(fila).join(''): '<tr><td colspan="5">No hay audiencias para mostrar.</td></tr>'; $('seccion-titulo').textContent=p?.titulo||'AUDIENCIAS'; $('pagina').textContent=paginas.length?`Página ${pagina+1} de ${paginas.length}`:'';}
-  function paginar(){paginas=[]; for(const [titulo,items] of [['PRÓXIMAS AUDIENCIAS',lista.filter(a=>a.estado==='programada')],['AUDIENCIAS REALIZADAS',lista.filter(a=>a.estado==='finalizada')],['AUDIENCIAS SIN EFECTO',lista.filter(a=>a.estado==='sin_efecto')]]){let grupo=[]; for(const a of items){grupo.push(a); $('tabla-body').innerHTML=grupo.map(fila).join(''); if($('tabla-movil').offsetHeight>$('viewport-tabla').clientHeight && grupo.length>1){grupo.pop();paginas.push({titulo,items:grupo});grupo=[a];}} if(grupo.length)paginas.push({titulo,items:grupo});} pagina=Math.min(pagina,Math.max(0,paginas.length-1));mostrarPagina();}
-  setInterval(()=>{if(paginas.length>1 && $('aviso-llamado').hidden){pagina=(pagina+1)%paginas.length;mostrarPagina();}},15000);
+  function fila(a){const estado={programada:'EN ESPERA',finalizada:'REALIZADA',sin_efecto:'SIN EFECTO',curso:'EN SALA'}[a.estado]||'—';return `<tr><td><div class="hearing-top"><span class="hora">${esc(a.hora)}</span><span class="rit">${esc(a.rit)}</span><span class="pill ${['programada','finalizada','sin_efecto','curso'].includes(a.estado)?a.estado:''}">${estado}</span></div><div class="hearing-ruc">${esc(a.ruc)}</div><div class="hearing-name">${esc(nombrePublico(a))}</div><div class="hearing-type">${esc(a.tipo)}</div></td></tr>`;}
+  function mostrarPagina(){const p=paginas[pagina]; $('tabla-body').innerHTML=p?p.items.map(fila).join(''): '<tr><td>No hay audiencias pendientes para mostrar.</td></tr>'; $('seccion-titulo').textContent=p?.titulo||(!$('aviso-llamado').hidden?'PRÓXIMAS AUDIENCIAS':'AUDIENCIAS'); $('pagina').textContent=paginas.length?`Página ${pagina+1} de ${paginas.length}`:'';}
+  function paginar(){paginas=[]; for(const [titulo,items] of [['PRÓXIMAS AUDIENCIAS',lista.filter(a=>a.estado==='programada')],['AUDIENCIAS REALIZADAS',lista.filter(a=>a.estado==='finalizada')],['AUDIENCIAS SIN EFECTO',lista.filter(a=>a.estado==='sin_efecto')]]){if(!$('aviso-llamado').hidden && titulo!=='PRÓXIMAS AUDIENCIAS')continue; let grupo=[]; for(const a of items){grupo.push(a); $('tabla-body').innerHTML=grupo.map(fila).join(''); if($('tabla-movil').offsetHeight>$('viewport-tabla').clientHeight && grupo.length>1){grupo.pop();paginas.push({titulo,items:grupo});grupo=[a];}} if(grupo.length)paginas.push({titulo,items:grupo});} pagina=Math.min(pagina,Math.max(0,paginas.length-1));mostrarPagina();}
+  setInterval(()=>{if(paginas.length>1){pagina=(pagina+1)%paginas.length;mostrarPagina();}},15000);
   window.addEventListener('resize',paginar);
   $('pantalla-completa').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(console.error);};
   onValue(ref(db,'.info/connected'),s=>{conectado=s.val()===true;$('indicador-nube').textContent=conectado?'● En línea':'● Sin conexión';$('indicador-nube').classList.toggle('offline',!conectado);});
@@ -176,8 +198,8 @@
     const activas=lista.filter(a=>a.estado!=='sin_efecto'); const actual=lista.find(a=>a.estado==='curso');
     $('total').textContent=activas.length;$('realizadas').textContent=lista.filter(a=>a.estado==='finalizada').length;$('pendientes').textContent=lista.filter(a=>a.estado==='programada').length;
     $('act-rit-ruc').textContent=actual?.rit||'Sin audiencia en curso';$('act-ruc').textContent=actual?'RUC '+(actual.ruc||'—'):'';$('act-caratulado').textContent=actual?nombrePublico(actual):'';$('act-tipo').textContent=actual?.tipo||'Atento al próximo llamado';$('estado-activo').textContent=actual?'AUDIENCIA EN SALA':'INFORMACIÓN DE SALA';
-    const e=d.llamado; if(!actual || !e || e.audienciaId!==actual.id) cancelarLlamado();
-    if(e?.id && e.id!==ultimoEvento){ultimoEvento=e.id; if(!primeraCarga && conectado && actual && e.audienciaId===actual.id && Date.now()-e.fecha<30000 && Date.now()-e.fecha>-10000 && !$('fecha-agenda').textContent) anunciarLlamado(actual);}
+    const e=d.llamado; if(!actual || !e || String(e.audienciaId)!==String(actual.id)) { if(!$('aviso-llamado').hidden) cancelarLlamado(); }
+    if(e?.id && e.id!==ultimoEvento){ultimoEvento=e.id; if(!primeraCarga && conectado && actual && String(e.audienciaId)===String(actual.id) && Date.now()-e.fecha<30000 && Date.now()-e.fecha>-10000 && !$('fecha-agenda').textContent) anunciarLlamado(actual);}
     primeraCarga=false; paginar();
   },err=>{$('indicador-nube').textContent='● Error de conexión';console.error(err);});
 </script></body></html>
